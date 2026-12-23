@@ -6,9 +6,7 @@ export function Player({ station, request, onStart, muted, setMuted }) {
   const frame = useRef(null)
   const [phase, setPhase] = useState(request ? 'loading' : 'idle')
   const [fullscreen, setFullscreen] = useState(false)
-  const [backupFor, setBackupFor] = useState(null)
   const [volume, setVolume] = useState(0.8)
-  const direct = Boolean(station.audio) && backupFor !== request
   const playing = phase === 'playing'
   const isAudio = station.isRadio
   const label = isAudio ? 'Dinle' : 'İzle'
@@ -33,14 +31,13 @@ export function Player({ station, request, onStart, muted, setMuted }) {
     function fail() {
       if (stopped) return
       cleanup()
-      if (direct) setBackupFor(request)
-      else setPhase('error')
+      setPhase('error')
     }
     function loading() {
       if (stopped) return
       setPhase('loading')
       clearTimeout(timer)
-      timer = setTimeout(fail, direct ? 6500 : 9500)
+      timer = setTimeout(fail, 15000)
     }
     function started() {
       if (stopped) return
@@ -62,8 +59,8 @@ export function Player({ station, request, onStart, muted, setMuted }) {
     }
     async function connect() {
       loading()
-      if (direct || el.canPlayType('application/vnd.apple.mpegurl')) {
-        el.src = direct ? station.audio : station.stream
+      if (el.canPlayType('application/vnd.apple.mpegurl')) {
+        el.src = station.stream
         play()
         return
       }
@@ -83,9 +80,9 @@ export function Player({ station, request, onStart, muted, setMuted }) {
       for (const [name, handler] of Object.entries(handlers)) el.removeEventListener(name, handler)
       if (!stopped) cleanup()
     }
-  }, [station, request, direct])
+  }, [station, request])
 
-  useEffect(() => { media.current.volume = volume }, [volume, station, direct])
+  useEffect(() => { media.current.volume = volume }, [volume, station])
   function toggle() {
     if (playing) media.current.pause()
     else if (phase === 'paused') media.current.play().catch(onStart)
@@ -100,7 +97,7 @@ export function Player({ station, request, onStart, muted, setMuted }) {
   const videoVisible = !isAudio && (playing || phase === 'paused')
   return <div ref={frame} className={'screen ' + phase + (isAudio ? ' audio' : '')}>
     <img className="poster" src={station.poster} alt="" fetchPriority="high"/>
-    <video key={station.id + (direct ? '-audio' : '-hls')} ref={media} className={videoVisible ? 'visible' : ''} playsInline muted={muted}
+    <video key={station.id} ref={media} className={videoVisible ? 'visible' : ''} playsInline muted={muted}
       aria-label={station.name} onClick={toggle} />
     {!videoVisible && !isAudio && <img className="watermark" src={station.image} alt={station.name}/>}
     {phase === 'error' ?
@@ -108,7 +105,7 @@ export function Player({ station, request, onStart, muted, setMuted }) {
         <h2>Yayına bağlanılamadı</h2>
         <p>{station.name} şu anda bu oynatıcıda açılamıyor.</p>
         <div><button onClick={onStart}><ArrowClockwise/>Tekrar dene</button>
-          <a target="_blank" rel="noreferrer" href={station.url}>Yayıncıda aç <ArrowSquareOut/></a></div>
+          <a target="_blank" rel="noreferrer" href={station.url}>Resmî sitede aç <ArrowSquareOut/></a></div>
       </div> :
       <>
         {phase === 'loading' ? <div className="loading-label" role="status"><CircleNotch/>Bağlanıyor…</div> :

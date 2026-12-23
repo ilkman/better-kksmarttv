@@ -1,14 +1,6 @@
 export const site = 'https://www.kuzeykibrissmart.tv'
-const base = import.meta.env.BASE_URL
+const base = import.meta.env?.BASE_URL ?? './'
 const brt = 'Bayrak Radyo Televizyon Kurumu'
-const audioFeeds = {
-  bayrakradyo: 'bayrakradyo',
-  bayrakinternational: 'international',
-  bayrakfm: 'bayrakfm',
-  bayrakklasik: 'klasik',
-  bayrakturkmuzigi: 'tsm',
-  bayrakradyohaber: 'haber',
-}
 
 // Stream paths and public player IDs follow the broadcaster's station directory.
 function station(id, name, description, isRadio = false) {
@@ -19,10 +11,7 @@ function station(id, name, description, isRadio = false) {
     id, name, description, isRadio,
     image: base + 'stations/' + logo + '.png',
     poster: base + 'images/' + poster,
-    url: audioFeeds[id] ? 'https://brtk.net/canli-yayinlar/' :
-      id === 'genctv' ? 'https://www.kibrisgenctv.com/canli-yayin' : site + '/tv/' + id,
-    audio: audioFeeds[id] ? 'https://sc.brtk.net/' + audioFeeds[id] + '/;'
-      : id === 'radyovatan' ? 'https://vatan.radyovatankktc.com:9200/vatan' : null,
+    url: site + '/tv/' + id,
     stream: id === 'trthaber' ? 'https://tv-trthaber.medya.trt.com.tr/master.m3u8'
       : 'https://edge.kuzeykibrissmart.tv/' + path + '/bant1/playlist.m3u8',
   }
